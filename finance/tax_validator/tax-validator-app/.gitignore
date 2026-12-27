@@ -1,0 +1,41 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Docker / database local data
+pgdata/
+postgres-data/
+*.db
+*.sqlite3
+
+# Logs & test artifacts
+*.log
+logs/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editors & OS metadata
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+*~
+
+# Node / MCP Inspector cache (if vendored locally)
+node_modules/

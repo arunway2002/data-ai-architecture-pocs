@@ -1,0 +1,11 @@
+{
+  "invoice_id": "INV-2026-1002",
+  "vendor_name": "CloudTech Solutions GmbH",
+  "country_code": "DE",
+  "tax_type": "VAT",
+  "category": "IT_SERVICES",
+  "net_amount": 1000.00,
+  "tax_rate": 7.00,
+  "tax_amount": 70.00,
+  "total_amount": 1070.00
+}
