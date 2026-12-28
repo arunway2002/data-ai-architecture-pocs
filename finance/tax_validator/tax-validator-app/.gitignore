@@ -39,3 +39,9 @@ htmlcov/
 
 # Node / MCP Inspector cache (if vendored locally)
 node_modules/
+
+# Real SAP extracts and invoices stay local. Only the TEST_ invoices are shared.
+input_invoice/*
+!input_invoice/TEST_*.pdf
+ui/dist/
+~$*

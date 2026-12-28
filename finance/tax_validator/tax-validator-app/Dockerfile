@@ -10,7 +10,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY mcp_server.py agent_graph.py tax_rules.py validation_service.py main.py ./
+COPY *.py ./
+COPY db/invoice_schema.sql ./db/
 COPY tests ./tests
 
 EXPOSE 8000

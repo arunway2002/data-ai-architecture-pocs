@@ -1,0 +1,8 @@
+.env
+.git
+ui
+docs
+input_invoice
+sapinput
+__pycache__
+.DS_Store

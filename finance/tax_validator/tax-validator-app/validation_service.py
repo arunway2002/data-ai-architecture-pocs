@@ -2,9 +2,8 @@
 import json
 from typing import List, Optional
 
-from psycopg2.extras import RealDictCursor
-
-from mcp_server import get_db_connection, get_tax_rule, record_validation_audit
+from database import get_db_connection, query
+from mcp_server import get_tax_rule, record_validation_audit
 from tax_rules import RuleValidationReport, StrictInvoice, evaluate_invoice
 
 
@@ -48,18 +47,8 @@ def validate_by_rules(invoice: StrictInvoice) -> RuleValidationReport:
     return report
 
 
-def _query(sql: str, params: tuple = ()) -> List[dict]:
-    conn = get_db_connection()
-    try:
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
-            cur.execute(sql, params)
-            return cur.fetchall()
-    finally:
-        conn.close()
-
-
 def list_tax_rules(country_code: Optional[str] = None, tax_type: Optional[str] = None) -> List[dict]:
-    return _query(
+    return query(
         """
         SELECT country_code, tax_type, category, expected_rate::float AS expected_rate, updated_at
         FROM tax_rates
@@ -73,7 +62,7 @@ def list_tax_rules(country_code: Optional[str] = None, tax_type: Optional[str] =
 
 
 def list_audit_records(invoice_id: Optional[str], is_valid: Optional[bool], limit: int) -> List[dict]:
-    return _query(
+    return query(
         """
         SELECT * FROM invoice_audit_log
         WHERE (%s::text IS NULL OR UPPER(invoice_id) = UPPER(%s))
@@ -86,7 +75,7 @@ def list_audit_records(invoice_id: Optional[str], is_valid: Optional[bool], limi
 
 def audit_summary() -> dict:
     """Counts and tax variance per country. Every validation run counts, including repeats."""
-    rows = _query(
+    rows = query(
         """
         SELECT country_code,
                COUNT(*)::int AS validations,

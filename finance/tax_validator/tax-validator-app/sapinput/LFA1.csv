@@ -1,0 +1,10 @@
+MANDT,LIFNR,NAME1,LAND1,PSTLZ,ORT01,REGIO,STRAS,STCEG,STCD1,SPERR
+100,0000100001,Rheinland Elektronik GmbH,DE,50667,Köln,05,Domweg 4,DE910000001,,
+100,0000100002,Hansa Bürobedarf GmbH,DE,20095,Hamburg,02,Hafenallee 21,DE910000002,,
+100,0000100003,Bavaria Buchverlag GmbH,DE,80331,München,09,Verlagsplatz 7,DE910000003,,
+100,0000100004,Elbe Industriebedarf GmbH,DE,01067,Dresden,14,Werkstraße 88,DE910000004,,
+100,0000100005,Altmark Handels GmbH,DE,39576,Stendal,15,Marktgasse 3,DE910000005,,X
+100,0000200001,Lone Star Components LLC,US,78702,Austin,TX,500 Sample St,,99-1000001,
+100,0000200002,Hudson Office Supply Inc,US,10001,New York,NY,20 Sample Plaza,,99-1000002,
+100,0000200003,Lakeshore Tool Company,US,60601,Chicago,IL,75 Sample Dr,,99-1000003,
+100,0000200004,Prairie Safety Products LLC,US,60602,Chicago,IL,9 Sample Ct,,99-1000004,

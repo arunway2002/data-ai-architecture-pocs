@@ -9,3 +9,5 @@ langchain-ollama>=0.2.2
 langgraph>=0.2.62
 langchain-mcp-adapters
 httpx==0.28.1
+pdfplumber==0.11.11
+python-multipart==0.0.37

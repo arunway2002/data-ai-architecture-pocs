@@ -3,8 +3,10 @@ from typing import List, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
+from database import create_schema
+from invoice_api import router as invoice_router
 from mcp_server import mcp
-from agent_graph import InvoicePayload, TaxValidationReport, validate_invoice_with_langgraph
+from agent_graph import TaxValidationReport, validate_invoice_with_langgraph
 from tax_rules import RuleValidationReport, StrictInvoice
 from validation_service import audit_summary, list_audit_records, list_tax_rules, validate_by_rules
 
@@ -16,15 +18,17 @@ mcp_app = mcp.streamable_http_app()
 
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
+    create_schema()
     async with mcp.session_manager.run():
         yield
 
 app = FastAPI(
     title="Tax Validator API (FastAPI + FastMCP + LangGraph + Ollama)",
-    version="1.1.0",
+    version="2.0.0",
     lifespan=lifespan,
 )
 app.mount("/mcp", mcp_app)
+app.include_router(invoice_router)
 
 class BatchRequest(BaseModel):
     invoices: List[StrictInvoice] = Field(..., min_length=1, max_length=100)
@@ -40,8 +44,8 @@ def health_check():
     return {"status": "healthy", "mcp_endpoint": "/mcp"}
 
 @app.post("/validate-invoice", response_model=TaxValidationReport)
-async def validate_invoice(invoice: InvoicePayload):
-    """Validate with the LangGraph agent (Ollama + MCP tools)."""
+async def validate_invoice(invoice: StrictInvoice):
+    """LangGraph workflow: MCP tools and exact rules decide, Ollama explains the result."""
     try:
         return await validate_invoice_with_langgraph(invoice)
     except Exception as exc:

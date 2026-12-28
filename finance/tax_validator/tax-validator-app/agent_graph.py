@@ -1,11 +1,10 @@
 import os
 import json
-from typing import Optional, List
+from typing import Optional, List, TypedDict
 from pydantic import BaseModel, Field
 from langchain_ollama import ChatOllama
-from langchain_core.prompts import ChatPromptTemplate
 from langchain_mcp_adapters.client import MultiServerMCPClient
-from langgraph.prebuilt import create_react_agent
+from langgraph.graph import END, START, StateGraph
 
 # =====================================================================
 # 1. PYDANTIC SCHEMAS (INPUT INVOICE & STRUCTURED VALIDATION OUTPUT)
@@ -24,12 +23,13 @@ class InvoicePayload(BaseModel):
 class TaxValidationReport(BaseModel):
     invoice_id: str = Field(..., description="Validated invoice ID")
     is_valid: bool = Field(..., description="True only if rate and calculated tax amount match DB rule")
-    expected_tax_rate: float = Field(..., description="Official tax rate retrieved from PostgreSQL")
-    expected_tax_amount: float = Field(..., description="Calculated expected tax amount (net * rate / 100)")
+    expected_tax_rate: Optional[float] = Field(None, description="Official tax rate retrieved from PostgreSQL")
+    expected_tax_amount: Optional[float] = Field(None, description="Calculated expected tax amount (net * rate / 100)")
     claimed_tax_rate: float = Field(..., description="Tax rate stated in the invoice JSON")
     claimed_tax_amount: float = Field(..., description="Tax amount stated in the invoice JSON")
     discrepancies: List[str] = Field(default_factory=list, description="List of mismatches, empty if valid")
-    summary: str = Field(..., description="Clear human-readable audit conclusion")
+    summary: str = Field(..., description="Conclusion from the rules")
+    ai_explanation: Optional[str] = Field(None, description="Explanation written by the local LLM. Null when Ollama is not available")
 
 # =====================================================================
 # 2. SETUP LOCAL OLLAMA MODEL
@@ -48,55 +48,67 @@ llm = ChatOllama(
 # =====================================================================
 # 3. LANGGRAPH + FASTMCP VALIDATION WORKFLOW
 # =====================================================================
+# get_rule -> evaluate -> record -> explain. The model never decides the verdict or the
+# numbers: small local models skip tool calls and invent rates.
+class WorkflowState(TypedDict, total=False):
+    invoice: InvoicePayload
+    tools: dict
+    expected_rate: Optional[float]
+    report: TaxValidationReport
+
+async def _call_tool(tool, arguments: dict) -> dict:
+    result = await tool.ainvoke(arguments)
+    if isinstance(result, list):  # MCP content blocks
+        result = "".join(block.get("text", "") for block in result)
+    return json.loads(result)
+
+async def get_rule(state: WorkflowState) -> dict:
+    invoice = state["invoice"]
+    rule = await _call_tool(state["tools"]["get_tax_rule"], {
+        "country_code": invoice.country_code, "tax_type": invoice.tax_type, "category": invoice.category})
+    return {"expected_rate": rule.get("expected_rate")}
+
+def evaluate(state: WorkflowState) -> dict:
+    from tax_rules import evaluate_invoice  # tax_rules imports InvoicePayload from here
+    result = evaluate_invoice(state["invoice"], state["expected_rate"])
+    return {"report": TaxValidationReport(**result.model_dump(include=set(TaxValidationReport.model_fields)))}
+
+async def record(state: WorkflowState) -> dict:
+    invoice, report = state["invoice"], state["report"]
+    await _call_tool(state["tools"]["record_validation_audit"], {
+        "invoice_id": invoice.invoice_id, "vendor_name": invoice.vendor_name, "country_code": invoice.country_code,
+        "net_amount": invoice.net_amount, "claimed_tax_rate": invoice.tax_rate, "expected_tax_rate": report.expected_tax_rate,
+        "claimed_tax_amount": invoice.tax_amount, "expected_tax_amount": report.expected_tax_amount,
+        "is_valid": report.is_valid, "validation_reason": "[agent] " + report.summary})
+    return {}
+
+async def explain(state: WorkflowState) -> dict:
+    report = state["report"]
+    try:
+        answer = await llm.ainvoke([
+            ("system", "Explain this finished invoice tax check to an accountant in two short sentences. "
+                       "Use only the facts given. Do not calculate, do not change the result and do not write a currency."),
+            ("human", report.model_dump_json(exclude={"ai_explanation"}))])
+        return {"report": report.model_copy(update={"ai_explanation": str(answer.content).strip()})}
+    except Exception as error:  # the result is complete without the explanation
+        print(f"No AI explanation: {type(error).__name__}: {error}")
+        return {}
+
+def _build_workflow():
+    graph = StateGraph(WorkflowState)
+    for step in (get_rule, evaluate, record, explain):
+        graph.add_node(step.__name__, step)
+    graph.add_edge(START, "get_rule")
+    graph.add_edge("get_rule", "evaluate")
+    graph.add_edge("evaluate", "record")
+    graph.add_edge("record", "explain")
+    graph.add_edge("explain", END)
+    return graph.compile()
+
+workflow = _build_workflow()
+
 async def validate_invoice_with_langgraph(invoice: InvoicePayload) -> TaxValidationReport:
-    # Connect to our FastMCP Streamable HTTP endpoint
-    client = MultiServerMCPClient(
-        {
-            "tax_mcp": {
-                "transport": "streamable_http",
-                "url": MCP_SERVER_URL,
-            }
-        }
-    )
-    mcp_tools = await client.get_tools()
-
-    # Create LangGraph ReAct agent equipped with PostgreSQL MCP tools
-    agent = create_react_agent(model=llm, tools=mcp_tools)
-
-    system_instruction = (
-        "You are a strict Tax Compliance Validator Agent. Follow these exact steps:\n"
-        "1. Call `get_tax_rule` using the invoice's country_code, tax_type, and category.\n"
-        "2. Compare the database `expected_rate` against the invoice `tax_rate`.\n"
-        "3. Verify expected_tax_amount = round(net_amount * expected_rate / 100, 2) and "
-        "check if it matches the invoice `tax_amount` within 0.02 tolerance.\n"
-        "4. Call `record_validation_audit` to save the audit log into PostgreSQL.\n"
-        "5. Return a concise summary of findings."
-    )
-
-    user_prompt = f"Validate this invoice JSON:\n{invoice.model_dump_json(indent=2)}"
-
-    agent_result = await agent.ainvoke(
-        {
-            "messages": [
-                {"role": "system", "content": system_instruction},
-                {"role": "user", "content": user_prompt},
-            ]
-        }
-    )
-
-    final_agent_text = agent_result["messages"][-1].content
-
-    # Use LangChain ChatPromptTemplate + structured output for guaranteed schema response
-    formatter_prompt = ChatPromptTemplate.from_messages([
-        ("system", "Convert the tax validation audit notes and invoice JSON into the exact TaxValidationReport schema."),
-        ("human", "Invoice JSON:\n{invoice_json}\n\nAgent Audit Findings:\n{findings}")
-    ])
-
-    structured_llm = llm.with_structured_output(TaxValidationReport)
-    formatter_chain = formatter_prompt | structured_llm
-
-    report: TaxValidationReport = await formatter_chain.ainvoke({
-        "invoice_json": invoice.model_dump_json(),
-        "findings": final_agent_text,
-    })
-    return report
+    client = MultiServerMCPClient({"tax_mcp": {"transport": "streamable_http", "url": MCP_SERVER_URL}})
+    tools = {tool.name: tool for tool in await client.get_tools()}
+    result = await workflow.ainvoke({"invoice": invoice, "tools": tools})
+    return result["report"]

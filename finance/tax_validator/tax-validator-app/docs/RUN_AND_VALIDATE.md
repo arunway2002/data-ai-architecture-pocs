@@ -1,8 +1,10 @@
 # Run and validate
 
+For the SAP data, the invoice PDFs and the web page, follow [SAP_Tax_Validator_Test_Guide.docx](SAP_Tax_Validator_Test_Guide.docx). Record your results in [SAP_Tax_Validator_Test_Workbook.xlsx](SAP_Tax_Validator_Test_Workbook.xlsx).
+
 ## 1. Start
 
-Docker Desktop must be running. Ollama with `llama3.2:latest` is needed only for `POST /validate-invoice`.
+Docker Desktop must be running. Ollama with `llama3.2:latest` is needed only for the explanation in `POST /validate-invoice`.
 
 The database name, user and password come from `.env`, which git ignores. If the file is missing, for example after a fresh clone, create it and set your own password in it:
 
@@ -18,17 +20,23 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Both containers should be `Up`, and Postgres should be `healthy`. Your existing database rows are kept.
+All three containers should be `Up`. Your existing database rows are kept. Open http://localhost:3000.
 
-## 2. Validate everything with two commands
+## 2. Validate everything with three commands
 
-Unit tests for the rule checks (expect `Ran 9 tests` and `OK`):
+Unit tests (expect `Ran 26 tests` and `OK`):
 
 ```bash
 docker compose exec tax-validator-app python -m unittest discover -s tests -v
 ```
 
-End-to-end check of the running API (expect 11 `PASS` lines and `All checks passed.`). It adds rows to the audit log:
+SAP load, all test PDFs, reports and MCP tools (expect `All checks passed.`). It stores the test invoices:
+
+```bash
+python3 tests/poc_test.py
+```
+
+Original JSON endpoints (expect 11 `PASS` lines and `All checks passed.`). It adds rows to the audit log:
 
 ```bash
 python3 tests/smoke_test.py
@@ -70,7 +78,7 @@ MCP tools:
 bash mcp_testing.sh
 ```
 
-AI endpoint. It can take a minute or more, and its verdict can be wrong (see Known limits in [ARCHITECTURE.md](ARCHITECTURE.md)):
+LangGraph endpoint. The rules decide the result and Ollama explains it, so it can take a minute:
 
 ```bash
 curl -s -X POST http://localhost:8000/validate-invoice -H "Content-Type: application/json" -d @sample_invoices/valid_invoice.json
@@ -103,5 +111,22 @@ docker compose up -d
 - **"Set POSTGRES_PASSWORD in .env":** `.env` is missing or incomplete. See section 1.
 - **"password authentication failed":** the password in `.env` differs from the one in the database. See the section above.
 - **`/audit-logs` returns 500 with "connection refused":** `DB_PORT` in `docker-compose.yml` must be `5432`. Port 5433 is only for connecting from your Mac.
-- **Port 8000 or 5433 is in use:** stop the other program, or change the left-hand port number in `docker-compose.yml`.
-- **The AI endpoint returns 500:** check that Ollama is running with `curl -s http://localhost:11434/api/tags`.
+- **Port 3000, 8000 or 5433 is in use:** stop the other program, or change the left-hand port number in `docker-compose.yml`.
+- **`ai_explanation` is null:** check that Ollama is running with `curl -s http://localhost:11434/api/tags`.
+
+## Change the web page
+
+`docker compose up -d --build` builds the page again. To see changes at once, run the development server and open http://localhost:5173:
+
+```bash
+cd ui
+npm install
+npm run dev
+```
+
+## Create the test data again
+
+```bash
+pip install -r requirements-dev.txt
+python3 tools/generate_test_data.py
+```

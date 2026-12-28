@@ -1,0 +1,6 @@
+MANDT,SPRAS,KALSM,MWSKZ,TEXT1
+100,D,TAXD,V0,Vorsteuer 0%
+100,D,TAXD,V1,Vorsteuer 19%
+100,D,TAXD,V2,Vorsteuer 7%
+100,E,TAXUSJ,I0,A/P sales tax exempt
+100,E,TAXUSJ,I1,"A/P sales tax, taxable"
