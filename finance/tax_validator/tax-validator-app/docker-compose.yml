@@ -28,7 +28,7 @@ services:
         condition: service_healthy
     environment:
       DB_HOST: postgres-tax-db
-      DB_PORT: "5433"
+      DB_PORT: "5432"
       DB_NAME: taxdb
       DB_USER: taxuser
       DB_PASSWORD: taxpass
