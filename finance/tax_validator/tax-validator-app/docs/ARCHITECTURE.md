@@ -52,9 +52,11 @@ The schema did not change, so an existing database volume keeps working. Rows wr
 - **No new MCP tools.** The agent loads every tool on the server, and more choices would make a small model less reliable.
 - **Rules are read-only over HTTP.** The API has no login, so tax rates can only be changed in SQL.
 
+- **Credentials come only from `.env`.** Docker Compose passes them to both containers and refuses to start if one is missing. Git ignores `.env`; `.env.example` lists the variables.
+
 ## Known limits
 
 - **The AI endpoint can give wrong verdicts.** With llama3.2, the valid sample invoice was reported as invalid. The model did not call `get_tax_rule`, made up an expected rate of 7%, and no audit row was saved. Use the rules endpoints when the verdict matters.
-- The API has no authentication, and the database password is a development default.
+- The API has no authentication, so run it only on a trusted machine or network.
 - Credit notes (negative amounts) are rejected by the rules endpoints.
 - `requirements.txt` does not pin most versions, so a rebuild without Docker's cache can install newer libraries.

@@ -11,9 +11,9 @@ def get_db_connection():
     return psycopg2.connect(
         host=os.getenv("DB_HOST", "localhost"),
         port=int(os.getenv("DB_PORT", "5432")),
-        dbname=os.getenv("DB_NAME", "taxdb"),
-        user=os.getenv("DB_USER", "taxuser"),
-        password=os.getenv("DB_PASSWORD", "taxpass"),
+        dbname=os.environ["DB_NAME"],
+        user=os.environ["DB_USER"],
+        password=os.environ["DB_PASSWORD"],
     )
 
 @mcp.tool()

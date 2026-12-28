@@ -4,6 +4,14 @@
 
 Docker Desktop must be running. Ollama with `llama3.2:latest` is needed only for `POST /validate-invoice`.
 
+The database name, user and password come from `.env`, which git ignores. If the file is missing, for example after a fresh clone, create it and set your own password in it:
+
+```bash
+cp -n .env.example .env
+```
+
+Start the app:
+
 ```bash
 cd ~/Desktop/tax_validator/tax-validator-app
 docker compose up -d --build
@@ -76,8 +84,24 @@ docker compose down
 
 Adding `-v` to that command also deletes the database.
 
+## Change the database password
+
+Postgres reads `POSTGRES_PASSWORD` only when it first creates the database. To change it later, open a database prompt:
+
+```bash
+docker compose exec postgres-tax-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+Type `\password`, enter the new password twice, then type `\q`. Put the same password in `.env` and restart:
+
+```bash
+docker compose up -d
+```
+
 ## Troubleshooting
 
+- **"Set POSTGRES_PASSWORD in .env":** `.env` is missing or incomplete. See section 1.
+- **"password authentication failed":** the password in `.env` differs from the one in the database. See the section above.
 - **`/audit-logs` returns 500 with "connection refused":** `DB_PORT` in `docker-compose.yml` must be `5432`. Port 5433 is only for connecting from your Mac.
 - **Port 8000 or 5433 is in use:** stop the other program, or change the left-hand port number in `docker-compose.yml`.
 - **The AI endpoint returns 500:** check that Ollama is running with `curl -s http://localhost:11434/api/tags`.
