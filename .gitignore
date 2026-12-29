@@ -1,0 +1,31 @@
+# Operating system and editors
+.DS_Store
+.idea/
+~$*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+local.settings.json
+
+# Terraform state can contain keys, so it never goes into git
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+
+# Data and tables created by the examples
+azure/**/output/
+spark-warehouse/
+metastore_db/
+derby.log

@@ -1,0 +1,95 @@
+{
+  "name": "LoadSales",
+  "properties": {
+    "activities": [
+      {
+        "name": "CopyCustomers",
+        "type": "Copy",
+        "dependsOn": [],
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource"
+          },
+          "sink": {
+            "type": "ParquetSink",
+            "storeSettings": {
+              "type": "AzureBlobFSWriteSettings"
+            },
+            "formatSettings": {
+              "type": "ParquetWriteSettings"
+            }
+          }
+        },
+        "inputs": [
+          {
+            "referenceName": "SqlCustomers",
+            "type": "DatasetReference"
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "LakeCustomers",
+            "type": "DatasetReference"
+          }
+        ]
+      },
+      {
+        "name": "IfOrdersEnabled",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "CopyCustomers",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@pipeline().parameters.loadOrders",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "CopyOrders",
+              "type": "Copy",
+              "dependsOn": [],
+              "typeProperties": {
+                "source": {
+                  "type": "AzureSqlSource"
+                },
+                "sink": {
+                  "type": "ParquetSink",
+                  "storeSettings": {
+                    "type": "AzureBlobFSWriteSettings"
+                  },
+                  "formatSettings": {
+                    "type": "ParquetWriteSettings"
+                  }
+                }
+              },
+              "inputs": [
+                {
+                  "referenceName": "SqlOrders",
+                  "type": "DatasetReference"
+                }
+              ],
+              "outputs": [
+                {
+                  "referenceName": "LakeOrders",
+                  "type": "DatasetReference"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "parameters": {
+      "loadOrders": {
+        "type": "bool",
+        "defaultValue": true
+      }
+    }
+  }
+}

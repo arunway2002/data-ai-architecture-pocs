@@ -1,0 +1,18 @@
+{
+  "name": "LakeOrders",
+  "properties": {
+    "type": "Parquet",
+    "linkedServiceName": {
+      "referenceName": "DataLake",
+      "type": "LinkedServiceReference"
+    },
+    "schema": [],
+    "typeProperties": {
+      "location": {
+        "type": "AzureBlobFSLocation",
+        "fileSystem": "bronze",
+        "folderPath": "orders"
+      }
+    }
+  }
+}

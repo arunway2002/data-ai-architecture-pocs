@@ -1,0 +1,8 @@
+tests/
+infra/
+samples/
+README.md
+requirements-dev.txt
+local.settings.json
+.venv/
+__pycache__/

@@ -1,0 +1,65 @@
+name: tax-validator-app
+
+services:
+  postgres-tax-db:
+    image: postgres:16-alpine
+    container_name: tax_validator_postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - tax_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  tax-validator-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tax-validator-app:2.0.0
+    container_name: tax_validator_service
+    depends_on:
+      postgres-tax-db:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres-tax-db
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      DB_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      MCP_SERVER_URL: http://127.0.0.1:8000/mcp/
+      SAP_INPUT_DIR: /app/sapinput
+      INPUT_INVOICE_DIR: /app/input_invoice
+    volumes:
+      - ./sapinput:/app/sapinput:ro
+      - ./input_invoice:/app/input_invoice
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8000:8000"
+
+  tax-validator-ui:
+    build: ./ui
+    image: tax-validator-ui:2.0.0
+    container_name: tax_validator_ui
+    depends_on:
+      tax-validator-app:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:80"
+
+volumes:
+  tax_pgdata:

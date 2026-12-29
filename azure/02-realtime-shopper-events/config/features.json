@@ -1,0 +1,22 @@
+[
+  {
+    "name": "product_interest_5min",
+    "filter": "event_type IN ('view', 'add_to_cart')",
+    "group_by": ["product_id"],
+    "window": "5 minutes",
+    "measures": {
+      "views": "count_if(event_type = 'view')",
+      "added_to_cart": "count_if(event_type = 'add_to_cart')"
+    }
+  },
+  {
+    "name": "country_sales_10min",
+    "filter": "event_type = 'purchase'",
+    "group_by": ["country"],
+    "window": "10 minutes",
+    "measures": {
+      "purchases": "count(*)",
+      "revenue": "round(sum(amount), 2)"
+    }
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "message_id": "mail-001",
+  "sender": "billing@rhein-metallbau.example",
+  "subject": "Payment status",
+  "body": "Hello, when will you pay invoice INV-1002? Kind regards"
+}

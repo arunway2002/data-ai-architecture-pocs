@@ -1,0 +1,5 @@
+pyspark==4.3.0
+delta-spark==4.5.0
+azure-eventhub>=5.15,<6
+azure-identity>=1.27,<2
+pytest>=8
