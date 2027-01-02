@@ -6,11 +6,13 @@ For the SAP data, the invoice PDFs and the web page, follow [SAP_Tax_Validator_T
 
 Docker Desktop must be running. Ollama with `llama3.2:latest` is needed only for the explanation in `POST /validate-invoice`.
 
-The database name, user and password come from `.env`, which git ignores. If the file is missing, for example after a fresh clone, create it and set your own password in it:
+The database name, user and password come only from `.env`, which git ignores. If the file is missing, for example after a fresh clone, create it:
 
 ```bash
 cp -n .env.example .env
 ```
+
+Open `.env` and write your own values for `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD`. Use only letters, numbers and `_`. The app does not start while a value is empty.
 
 Start the app in the folder that contains `docker-compose.yml`:
 
@@ -105,10 +107,20 @@ Type `\password`, enter the new password twice, then type `\q`. Put the same pas
 docker compose up -d
 ```
 
+## Start again with a new user and password
+
+This deletes the local database with all stored invoices and the audit log. Run it before you change `.env`:
+
+```bash
+docker compose down -v
+```
+
+Then write the new values in `.env` and start the app as in section 1.
+
 ## Troubleshooting
 
 - **"Set POSTGRES_PASSWORD in .env":** `.env` is missing or incomplete. See section 1.
-- **"password authentication failed":** the password in `.env` differs from the one in the database. See the section above.
+- **"password authentication failed":** the user or password in `.env` differs from the one in the database. See the two sections above.
 - **`/audit-logs` returns 500 with "connection refused":** `DB_PORT` in `docker-compose.yml` must be `5432`. Port 5433 is only for connecting from your Mac.
 - **Port 3000, 8000 or 5433 is in use:** stop the other program, or change the left-hand port number in `docker-compose.yml`.
 - **`ai_explanation` is null:** check that Ollama is running with `curl -s http://localhost:11434/api/tags`.

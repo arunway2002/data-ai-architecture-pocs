@@ -16,7 +16,7 @@ You need Docker Desktop. [Ollama](https://ollama.com/) with `llama3.2:latest` is
 cp -n .env.example .env
 ```
 
-Set your own password in `.env`, then start the app:
+Open `.env` and write your own database name, user and password. The app does not start while one of them is empty. Then start it:
 
 ```bash
 docker compose up -d --build
