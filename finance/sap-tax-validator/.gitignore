@@ -45,3 +45,6 @@ input_invoice/*
 !input_invoice/TEST_*.pdf
 ui/dist/
 ~$*
+
+# Copies that the app saves when you upload the files from sample_invoices/upload_tests
+input_invoice/TEST_UPLOAD_*

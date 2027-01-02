@@ -1,6 +1,6 @@
 # Data and AI architecture: proofs of concept
 
-> **Status: PoC in progress.** The projects with code run on a laptop and are tested. The next step is to deploy the Azure projects.
+> **Status: PoC in progress.** The SAP tax validator is validated on a laptop from start to finish. The four Azure projects run on a laptop and are tested. The next step is to deploy them.
 
 Small, working projects by [Arun Kumar](https://www.linkedin.com/in/arunwaykumar), Data Architect. They show how I design data models, pipelines and AI solutions on Azure. My main project, deployed and tested in Azure, is the [SAP and Azure invoice check](https://github.com/arunway2002/azure_sap_finance_ai_poc).
 
