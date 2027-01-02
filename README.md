@@ -1,6 +1,8 @@
 # Data and AI architecture: proofs of concept
 
-Small, working projects by [Arun Kumar](https://www.linkedin.com/in/arunwaykumar), Data Architect and Data Lead. They show how I design data models, pipelines and AI solutions on Azure.
+> **Status: PoC in progress.** The projects with code run on a laptop and are tested. The next step is to deploy the Azure projects.
+
+Small, working projects by [Arun Kumar](https://www.linkedin.com/in/arunwaykumar), Data Architect. They show how I design data models, pipelines and AI solutions on Azure. My main project, deployed and tested in Azure, is the [SAP and Azure invoice check](https://github.com/arunway2002/azure_sap_finance_ai_poc).
 
 | Area | Project | Main topics |
 |---|---|---|
