@@ -1,9 +1,0 @@
-{
-  "name": "DataLake",
-  "properties": {
-    "type": "AzureBlobFS",
-    "typeProperties": {
-      "url": "https://example.dfs.core.windows.net"
-    }
-  }
-}

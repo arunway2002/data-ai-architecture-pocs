@@ -1,5 +1,0 @@
-[
-  {"invoice_number": "INV-1001", "supplier": "Rhein Metallbau GmbH", "email": "billing@rhein-metallbau.example", "status": "paid", "date": "2026-11-20"},
-  {"invoice_number": "INV-1002", "supplier": "Rhein Metallbau GmbH", "email": "billing@rhein-metallbau.example", "status": "approved", "date": "2027-01-15"},
-  {"invoice_number": "INV-2001", "supplier": "Nordic Bearings AB", "email": "finance@nordic-bearings.example", "status": "blocked", "date": null}
-]

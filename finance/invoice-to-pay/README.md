@@ -11,6 +11,6 @@ An event-driven design for supplier invoice emails. AI agents read the email and
 | 3. Agents | An orchestrator uses Document Intelligence and checking agents, and asks the invoice systems for the status |
 | 4. Human review | A specialist approves or corrects the answer before it goes to the supplier |
 
-This folder contains the design only. A small working example of steps 2 to 4 is in [supplier-email-agent](../../azure/04-supplier-email-agent).
+This folder contains the design only. A small working example of steps 2 to 4 is in [supplier-email-agent](https://github.com/arunway2002/azure-data-ai-pocs/tree/main/04-supplier-email-agent).
 
 Editable diagram: [invoice-to-pay-architecture.drawio](diagrams/invoice-to-pay-architecture.drawio)

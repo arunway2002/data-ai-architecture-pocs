@@ -25,7 +25,6 @@ local.settings.json
 !*.tfvars.example
 
 # Data and tables created by the examples
-azure/**/output/
 spark-warehouse/
 metastore_db/
 derby.log
